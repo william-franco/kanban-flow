@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:kanban_flow/src/common/dependency_injectors/dependency_injector.dart';
 import 'package:kanban_flow/src/common/routes/routes.dart';
 import 'package:kanban_flow/src/common/state_management/state_management.dart';

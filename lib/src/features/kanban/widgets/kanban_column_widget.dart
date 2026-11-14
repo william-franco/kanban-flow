@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:kanban_flow/src/features/kanban/models/task_model.dart';
 import 'package:kanban_flow/src/features/kanban/widgets/kanban_card_widget.dart';
 

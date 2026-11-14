@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:kanban_flow/src/common/enums/task_status_enum.dart';
 import 'package:kanban_flow/src/features/kanban/view_models/kanban_view_model.dart';
 
