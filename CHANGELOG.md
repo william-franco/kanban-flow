@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented in this file.
 
+## 2026-11-22
+
+- Commit: Added Linux E2E integration tests and updated CI for desktop E2E.
+  - integration_test smoke flow and Linux desktop target in CI.
+- Commit: Use material_ui in integration_test to fix Flutter analyze deprecation.
+  - Replaced legacy material.dart imports in integration tests for current Flutter stable analyze.
+
 ## 2026-11-14
 
 - Commit: Updated Dart SDK to ^3.14.0.
