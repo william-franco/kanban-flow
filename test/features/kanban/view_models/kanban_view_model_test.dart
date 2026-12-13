@@ -2,9 +2,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kanban_flow/src/common/enums/task_status_enum.dart';
 import 'package:kanban_flow/src/features/kanban/models/task_model.dart';
 import 'package:kanban_flow/src/features/kanban/view_models/kanban_view_model.dart';
-import 'package:mockito/mockito.dart';
+import 'package:mocktail/mocktail.dart';
 
-import '../kanban_mocks.mocks.dart';
+import 'package:kanban_flow/src/features/kanban/repositories/kanban_repository.dart';
+
+class MockKanbanRepository extends Mock implements KanbanRepository {}
+
+
 
 void main() {
   group('KanbanViewModel Test', () {
@@ -31,7 +35,9 @@ void main() {
     final tEmptyKanban = KanbanModel();
 
     setUpAll(() {
-      provideDummy<KanbanModel>(tEmptyKanban);
+      registerFallbackValue(tEmptyKanban);
+      registerFallbackValue(TaskStatusEnum.todo);
+      registerFallbackValue('');
     });
 
     setUp(() {
@@ -64,7 +70,7 @@ void main() {
         'should emit the KanbanModel returned by repository.findAllTasks',
         () {
           // arrange
-          when(mockKanbanRepository.findAllTasks()).thenReturn(tKanbanModel);
+          when(() => mockKanbanRepository.findAllTasks()).thenReturn(tKanbanModel);
 
           final emittedStates = <KanbanModel>[];
           viewModel.addListener(() => emittedStates.add(viewModel.state));
@@ -76,7 +82,7 @@ void main() {
           expect(emittedStates.length, equals(1));
           expect(emittedStates.first.todo.length, equals(1));
           expect(emittedStates.first.inProgress.length, equals(1));
-          verify(mockKanbanRepository.findAllTasks()).called(1);
+          verify(() => mockKanbanRepository.findAllTasks()).called(1);
         },
       );
 
@@ -84,7 +90,7 @@ void main() {
         'should emit an empty KanbanModel when repository returns no tasks',
         () {
           // arrange
-          when(mockKanbanRepository.findAllTasks()).thenReturn(tEmptyKanban);
+          when(() => mockKanbanRepository.findAllTasks()).thenReturn(tEmptyKanban);
 
           final emittedStates = <KanbanModel>[];
           viewModel.addListener(() => emittedStates.add(viewModel.state));
@@ -100,7 +106,7 @@ void main() {
 
       test('should notify listeners exactly once per getAllTasks call', () {
         // arrange
-        when(mockKanbanRepository.findAllTasks()).thenReturn(tKanbanModel);
+        when(() => mockKanbanRepository.findAllTasks()).thenReturn(tKanbanModel);
 
         int notifyCount = 0;
         viewModel.addListener(() => notifyCount++);
@@ -122,16 +128,16 @@ void main() {
         'should call repository.updateTaskStatus with the correct arguments',
         () {
           // arrange
-          when(mockKanbanRepository.updateTaskStatus(any, any))
+          when(() => mockKanbanRepository.updateTaskStatus(any(), any()))
               .thenReturn(null);
-          when(mockKanbanRepository.findAllTasks()).thenReturn(tKanbanModel);
+          when(() => mockKanbanRepository.findAllTasks()).thenReturn(tKanbanModel);
 
           // act
           viewModel.updateTaskStatus('1', TaskStatusEnum.done);
 
           // assert
           verify(
-            mockKanbanRepository.updateTaskStatus('1', TaskStatusEnum.done),
+            () => mockKanbanRepository.updateTaskStatus('1', TaskStatusEnum.done),
           ).called(1);
         },
       );
@@ -140,15 +146,15 @@ void main() {
         'should call getAllTasks after updateTaskStatus to refresh state',
         () {
           // arrange
-          when(mockKanbanRepository.updateTaskStatus(any, any))
+          when(() => mockKanbanRepository.updateTaskStatus(any(), any()))
               .thenReturn(null);
-          when(mockKanbanRepository.findAllTasks()).thenReturn(tKanbanModel);
+          when(() => mockKanbanRepository.findAllTasks()).thenReturn(tKanbanModel);
 
           // act
           viewModel.updateTaskStatus('1', TaskStatusEnum.inProgress);
 
           // assert — findAllTasks is called as part of getAllTasks refresh
-          verify(mockKanbanRepository.findAllTasks()).called(1);
+          verify(() => mockKanbanRepository.findAllTasks()).called(1);
         },
       );
 
@@ -160,8 +166,8 @@ void main() {
           analise: [],
           done: [tTodoTask.copyWith(status: TaskStatusEnum.done)],
         );
-        when(mockKanbanRepository.updateTaskStatus(any, any)).thenReturn(null);
-        when(mockKanbanRepository.findAllTasks()).thenReturn(updatedKanban);
+        when(() => mockKanbanRepository.updateTaskStatus(any(), any())).thenReturn(null);
+        when(() => mockKanbanRepository.findAllTasks()).thenReturn(updatedKanban);
 
         final emittedStates = <KanbanModel>[];
         viewModel.addListener(() => emittedStates.add(viewModel.state));
@@ -179,9 +185,9 @@ void main() {
         'should notify listeners exactly once per updateTaskStatus call',
         () {
           // arrange
-          when(mockKanbanRepository.updateTaskStatus(any, any))
+          when(() => mockKanbanRepository.updateTaskStatus(any(), any()))
               .thenReturn(null);
-          when(mockKanbanRepository.findAllTasks()).thenReturn(tKanbanModel);
+          when(() => mockKanbanRepository.findAllTasks()).thenReturn(tKanbanModel);
 
           int notifyCount = 0;
           viewModel.addListener(() => notifyCount++);
@@ -198,7 +204,7 @@ void main() {
         'should propagate exception when repository.updateTaskStatus throws',
         () {
           // arrange
-          when(mockKanbanRepository.updateTaskStatus(any, any))
+          when(() => mockKanbanRepository.updateTaskStatus(any(), any()))
               .thenThrow(Exception('Task with id 99 not found'));
 
           // act & assert
@@ -221,27 +227,27 @@ void main() {
     group('addTask', () {
       test('should call repository.addTask with the correct arguments', () {
         // arrange
-        when(mockKanbanRepository.addTask(any, any)).thenReturn(null);
-        when(mockKanbanRepository.findAllTasks()).thenReturn(tKanbanModel);
+        when(() => mockKanbanRepository.addTask(any(), any())).thenReturn(null);
+        when(() => mockKanbanRepository.findAllTasks()).thenReturn(tKanbanModel);
 
         // act
         viewModel.addTask('New task', TaskStatusEnum.todo);
 
         // assert
-        verify(mockKanbanRepository.addTask('New task', TaskStatusEnum.todo))
+        verify(() => mockKanbanRepository.addTask('New task', TaskStatusEnum.todo))
             .called(1);
       });
 
       test('should call getAllTasks after addTask to refresh state', () {
         // arrange
-        when(mockKanbanRepository.addTask(any, any)).thenReturn(null);
-        when(mockKanbanRepository.findAllTasks()).thenReturn(tKanbanModel);
+        when(() => mockKanbanRepository.addTask(any(), any())).thenReturn(null);
+        when(() => mockKanbanRepository.findAllTasks()).thenReturn(tKanbanModel);
 
         // act
         viewModel.addTask('New task', TaskStatusEnum.inProgress);
 
         // assert
-        verify(mockKanbanRepository.findAllTasks()).called(1);
+        verify(() => mockKanbanRepository.findAllTasks()).called(1);
       });
 
       test('should emit updated state after addTask', () {
@@ -252,8 +258,8 @@ void main() {
           status: TaskStatusEnum.todo,
         );
         final updatedKanban = KanbanModel(todo: [tTodoTask, newTask]);
-        when(mockKanbanRepository.addTask(any, any)).thenReturn(null);
-        when(mockKanbanRepository.findAllTasks()).thenReturn(updatedKanban);
+        when(() => mockKanbanRepository.addTask(any(), any())).thenReturn(null);
+        when(() => mockKanbanRepository.findAllTasks()).thenReturn(updatedKanban);
 
         final emittedStates = <KanbanModel>[];
         viewModel.addListener(() => emittedStates.add(viewModel.state));
@@ -268,8 +274,8 @@ void main() {
 
       test('should notify listeners exactly once per addTask call', () {
         // arrange
-        when(mockKanbanRepository.addTask(any, any)).thenReturn(null);
-        when(mockKanbanRepository.findAllTasks()).thenReturn(tKanbanModel);
+        when(() => mockKanbanRepository.addTask(any(), any())).thenReturn(null);
+        when(() => mockKanbanRepository.findAllTasks()).thenReturn(tKanbanModel);
 
         int notifyCount = 0;
         viewModel.addListener(() => notifyCount++);
@@ -283,10 +289,10 @@ void main() {
 
       test('should support adding tasks with each TaskStatusEnum value', () {
         // arrange
-        when(mockKanbanRepository.addTask(any, any)).thenReturn(null);
+        when(() => mockKanbanRepository.addTask(any(), any())).thenReturn(null);
 
         for (final status in TaskStatusEnum.values) {
-          when(mockKanbanRepository.findAllTasks()).thenReturn(tEmptyKanban);
+          when(() => mockKanbanRepository.findAllTasks()).thenReturn(tEmptyKanban);
 
           // act & assert — no exception thrown for any status
           expect(
@@ -295,7 +301,7 @@ void main() {
           );
         }
 
-        verify(mockKanbanRepository.addTask(any, any))
+        verify(() => mockKanbanRepository.addTask(any(), any()))
             .called(TaskStatusEnum.values.length);
       });
     });
